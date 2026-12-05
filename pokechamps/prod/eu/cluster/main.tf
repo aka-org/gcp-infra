@@ -36,9 +36,9 @@ module "gke" {
   # GKE's default also collects the cAdvisor, kubelet and kube-state
   # packages through managed Prometheus, billed by sample: 95% of its
   # samples were container counters nothing reads, EUR 5.48 in the week of
-  # 28 Nov - 4 Dec 2026 (billing export).
+  # 28 Nov - 4 Dec 2026 (billing export). Managed Prometheus itself stays
+  # on: an Autopilot cluster (1.36.4) refuses to disable it.
   monitoring_components = ["SYSTEM_COMPONENTS"]
-  managed_prometheus    = false
 
   # No address range is admitted to the control plane's IP endpoint;
   # people and Cloud Build connect through its DNS endpoint, where IAM
