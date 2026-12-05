@@ -294,12 +294,13 @@ resource "cloudflare_ruleset" "firewall" {
 # The tool pages' challenge above doesn't stop a scraper whose browser has
 # solved it once: Cloudflare's security events for 1 Dec 19:05-19:35 UTC
 # show 4 challenges against 8,415 requests from one agent. So the free
-# plan's one rate-limiting rule counts, per address, the same requests the
-# challenge covers (known bots, which robots.txt already steers away,
-# excepted) and blocks the address for the rest of 10 seconds once it makes
+# plan's one rate-limiting rule counts, per address, requests to the same
+# three paths (known bots, which robots.txt already steers away, excepted;
+# the free plan refuses the query string in a rate-limiting expression, so
+# queryless loads count too, as in the measurement below) and blocks the address for the rest of 10 seconds once it makes
 # more than 10 in 10. Read from Cloudflare's analytics, 4-5 Dec 2026, the
-# three paths over 23 hours (one-minute resolution; the query string isn't
-# a field there, so these counts include a path's queryless loads): the
+# three paths over 23 hours (one-minute resolution, queryless loads
+# included): the
 # addresses other than the three busiest made 1-2 requests in most of their
 # minutes and 25 at most (189 address-minutes; some of them are the same
 # scraper); the three busiest made 339, 65 and 25 in their busiest minute
@@ -315,11 +316,10 @@ resource "cloudflare_ruleset" "rate_limit" {
   phase   = "http_ratelimit"
 
   rules = [{
-    description = "Tool pages with a query: more than 10 in 10 seconds from one address"
+    description = "Tool pages: more than 10 in 10 seconds from one address"
     expression = join(" ", [
       "(http.host eq \"${var.domain}\")",
       "and (http.request.uri.path in {\"/build\" \"/tools/calc\" \"/matchup\"})",
-      "and (http.request.uri.query ne \"\")",
       "and (http.request.method in {\"GET\" \"HEAD\"})",
       "and not cf.client.bot",
     ])
