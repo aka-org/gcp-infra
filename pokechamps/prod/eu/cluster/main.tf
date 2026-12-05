@@ -19,7 +19,7 @@ provider "google" {
 
 module "gke" {
   source  = "aka-org/gke/google"
-  version = "0.1.0"
+  version = "0.2.0"
 
   project_id = var.project_id
   name       = "prod-eu"
@@ -31,6 +31,14 @@ module "gke" {
   subnetwork          = "eu-nodes"
   pods_range_name     = "eu-pods"
   services_range_name = "eu-services"
+
+  # Only the free system metrics (kubernetes.io/...) go to Cloud Monitoring.
+  # GKE's default also collects the cAdvisor, kubelet and kube-state
+  # packages through managed Prometheus, billed by sample: 95% of its
+  # samples were container counters nothing reads, EUR 5.48 in the week of
+  # 28 Nov - 4 Dec 2026 (billing export).
+  monitoring_components = ["SYSTEM_COMPONENTS"]
+  managed_prometheus    = false
 
   # No address range is admitted to the control plane's IP endpoint;
   # people and Cloud Build connect through its DNS endpoint, where IAM

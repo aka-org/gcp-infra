@@ -86,22 +86,38 @@ resource "google_monitoring_alert_policy" "job_failed" {
   }
 }
 
-# A Deployment with no available pod serves nothing: the web frontend's
+# A Deployment with no running pod serves nothing: the web frontend's
 # pages fail, and every page that reads the API fails or hangs. Read from
-# GKE's kube-state metrics (Managed Prometheus). Five minutes, fitted on
-# production's own readings of 17-20 Nov: while the API was healthy every
-# gap lasted 3 minutes or less (a readiness probe failing on a slow
-# request); the outages under crawler load lasted 5 to 28.
+# GKE's free system metric kubernetes.io/container/uptime, one series per
+# running container: when none of a Deployment's pods reports for five
+# minutes it has no running pod. (The paid kube-state metric this replaced
+# read "available", which also counted a failing readiness probe; that case
+# is caught by "Site answering errors" and the uptime check.) Five minutes,
+# fitted on production's own readings of 17-20 Nov: while the API was
+# healthy every gap lasted 3 minutes or less; the outages under crawler
+# load lasted 5 to 28.
 resource "google_monitoring_alert_policy" "no_ready_pod" {
   display_name = "${local.alert_subject} No ready pod"
   combiner     = "OR"
 
-  conditions {
-    display_name = "pokechamps-api or pokechamps-web has no available pod"
-    condition_prometheus_query_language {
-      query               = "max by (deployment) (kube_deployment_status_replicas_available{namespace=\"${local.app_namespace}\",deployment=~\"pokechamps-(api|web)\"}) < 1"
-      duration            = "300s"
-      evaluation_interval = "60s"
+  dynamic "conditions" {
+    for_each = toset(["api", "web"])
+    content {
+      display_name = "pokechamps-${conditions.value} has no running pod"
+      condition_absent {
+        filter = join(" AND ", [
+          "metric.type=\"kubernetes.io/container/uptime\"",
+          "resource.type=\"k8s_container\"",
+          "resource.labels.namespace_name=\"${local.app_namespace}\"",
+          "metadata.system_labels.top_level_controller_name=\"pokechamps-${conditions.value}\"",
+        ])
+        duration = "300s"
+        aggregations {
+          alignment_period     = "60s"
+          per_series_aligner   = "ALIGN_MEAN"
+          cross_series_reducer = "REDUCE_COUNT"
+        }
+      }
     }
   }
 
@@ -112,10 +128,10 @@ resource "google_monitoring_alert_policy" "no_ready_pod" {
   notification_channels = [data.google_monitoring_notification_channel.alerts.name]
 
   documentation {
-    subject   = "${local.alert_subject} No ready pod: $${metric.label.deployment}"
+    subject   = "${local.alert_subject} No ready pod"
     mime_type = "text/markdown"
     content   = <<-EOT
-      $${metric.label.deployment} has had no available pod for 5 minutes; the site is down or failing.
+      pokechamps-api or pokechamps-web has had no running pod for 5 minutes; the site is down or failing.
 
       What to do: the runbook below.
     EOT
