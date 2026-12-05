@@ -32,13 +32,13 @@ resource "google_billing_budget" "monthly" {
     calendar_period = "MONTH"
   }
 
-  # A stated amount, kept from the budget made by hand before this stage
-  # held one: well above the ~EUR 40-55 a month production is estimated at
-  # (list prices of what it requests), so only a runaway cost reaches it.
+  # A stated amount: production runs at about EUR 3 a day net of credits
+  # (~EUR 95 a month before tax, billing export 20 Nov - 4 Dec 2026), so
+  # the 90% mark (the app's costs check, C1) sits above its normal month.
   amount {
     specified_amount {
       currency_code = "EUR"
-      units         = "100"
+      units         = "120"
     }
   }
 

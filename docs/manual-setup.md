@@ -159,7 +159,7 @@ so it is done by hand once that stage has applied: Billing → Billing export
 `pokechamps-prod-…`, dataset `billing_export` → Save. Rows arrive within
 hours and cover the whole billing account from about that day on. The
 monthly budget in the same file emails the alerts' channel and the billing
-account's administrators at 50%, 90% and 100% of EUR 100; it replaced a
+account's administrators at 50%, 90% and 100% of EUR 120; it replaced a
 budget made by hand, deleted once this one appeared under Billing → Budgets
 & alerts. Granting Terraform's account `roles/billing.costsManager` on the
 billing account (bootstrap) needs a person with that account's billing
