@@ -305,7 +305,9 @@ resource "cloudflare_ruleset" "firewall" {
 # scraper); the three busiest made 339, 65 and 25 in their busiest minute
 # (57, 11 and 4 per 10 s on average). The one address busy all day is
 # GPTBot (16,493 requests, at most 21 a minute): a verified bot, not
-# counted.
+# counted. Cloudflare counts per data centre, so the characteristics name
+# the colo as well as the address (the API refuses the address alone); an
+# address reaches us through one colo at a time.
 resource "cloudflare_ruleset" "rate_limit" {
   zone_id = local.zone_id
   name    = "Rate limit"
@@ -323,7 +325,7 @@ resource "cloudflare_ruleset" "rate_limit" {
     ])
     action = "block"
     ratelimit = {
-      characteristics     = ["ip.src"]
+      characteristics     = ["cf.colo.id", "ip.src"]
       period              = 10
       requests_per_period = 10
       mitigation_timeout  = 10
