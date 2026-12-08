@@ -16,7 +16,7 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = ">= 6.11, < 8"
+      version = ">= 6.11, < 9"
     }
   }
 }
@@ -33,7 +33,7 @@ locals {
 
 module "network" {
   source  = "aka-org/network/google"
-  version = "0.2.0"
+  version = "0.3.0"
 
   project_id   = var.project_id
   network_name = "main"

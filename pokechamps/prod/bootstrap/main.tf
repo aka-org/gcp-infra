@@ -14,7 +14,7 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = ">= 6.11, < 8"
+      version = ">= 6.11, < 9"
     }
     random = {
       source  = "hashicorp/random"
@@ -33,7 +33,7 @@ provider "google" {}
 
 module "project" {
   source  = "aka-org/project/google"
-  version = "1.4.0"
+  version = "1.5.0"
 
   # The project id is this name plus a random suffix.
   project_name       = "pokechamps-prod"
