@@ -8,7 +8,7 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = ">= 6.11, < 8"
+      version = ">= 6.11, < 9"
     }
   }
 }
@@ -19,7 +19,7 @@ provider "google" {
 
 module "gke" {
   source  = "aka-org/gke/google"
-  version = "0.2.0"
+  version = "0.3.0"
 
   project_id = var.project_id
   name       = "prod-eu"
