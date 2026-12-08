@@ -52,7 +52,7 @@ permissions:
   contents: read
 
 env:
-  TERRAFORM_VERSION: "1.11.4"
+  TERRAFORM_VERSION: "1.17.3"
   TF_IN_AUTOMATION: "1"
 
 jobs:
