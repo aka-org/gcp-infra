@@ -30,8 +30,8 @@ jobs:
   fmt:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: ${{ inputs.terraform_version }}
       - run: terraform fmt -check -recursive -diff
@@ -46,8 +46,8 @@ jobs:
         # constraint resolves to.
         google: [lowest, newest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: ${{ inputs.terraform_version }}
           terraform_wrapper: false
@@ -69,8 +69,8 @@ jobs:
   tflint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: terraform-linters/setup-tflint@v4
+      - uses: actions/checkout@v7
+      - uses: terraform-linters/setup-tflint@v6
         with:
           tflint_version: ${{ inputs.tflint_version }}
       - run: tflint --init
@@ -84,7 +84,7 @@ jobs:
     env:
       TERRAFORM_DOCS: ${{ inputs.terraform_docs_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install terraform-docs
         run: |
           curl -sSfL -o /tmp/terraform-docs.tar.gz "https://terraform-docs.io/dl/${TERRAFORM_DOCS}/terraform-docs-${TERRAFORM_DOCS}-linux-amd64.tar.gz"
