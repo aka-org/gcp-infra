@@ -17,8 +17,8 @@ default with `--apply`) are the app repository's `docs/runbooks/README.md`.
 | Runbook | When |
 |---|---|
 | [platform-upkeep.md](platform-upkeep.md) | The quarterly look at the Terraform CLI, providers, modules, GKE, the External Secrets chart and the actions; a GKE minor upgrade announced |
+| [cloudflare-tokens.md](cloudflare-tokens.md) | A month before Terraform's Cloudflare API tokens expire (around 2027-11-19); an edge plan or apply failing on Cloudflare authentication; a token that may have leaked |
 
 To write when each is next needed, from
-`../manual-setup.md`: rotating the Cloudflare API tokens (made 2026-11-19
-for a year), renewing the Origin certificate, rotating the data bucket's
-HMAC key.
+`../manual-setup.md`: renewing the Origin certificate, rotating the data
+bucket's HMAC key.
