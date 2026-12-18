@@ -224,7 +224,10 @@ resource "cloudflare_ruleset" "config" {
 # (`regulation=`, `season=M...`), which robots.txt disallows too: each past
 # regulation's or season's pages cost an API pod 30-60 s to load, and the
 # crawlers walking them all made old regulations six times the live one's
-# API requests (20-21 Nov). Blocked on those only, so it can still read
+# API requests (20-21 Nov). Meta's second crawler, meta-webindexer, ignores
+# robots.txt the same way: 4,053 /build and 260 /matchup requests on 16 Dec,
+# and every How to play read on the API of 16-17 Dec (78 reads, a median
+# 10.7 s each). Both are blocked on those pages only, so they can still read
 # every page robots.txt allows.
 resource "cloudflare_ruleset" "firewall" {
   zone_id = local.zone_id
@@ -233,9 +236,10 @@ resource "cloudflare_ruleset" "firewall" {
   phase   = "http_request_firewall_custom"
 
   rules = [{
-    description = "Meta's crawler on pages robots.txt disallows"
+    description = "Meta's crawlers on pages robots.txt disallows"
     expression = join(" ", [
-      "(http.user_agent contains \"meta-externalagent\")",
+      "(http.user_agent contains \"meta-externalagent\"",
+      "or http.user_agent contains \"meta-webindexer\")",
       "and (starts_with(http.request.uri.path, \"/build\")",
       "or starts_with(http.request.uri.path, \"/matchup\")",
       "or starts_with(http.request.uri.path, \"/settings/\")",
