@@ -293,6 +293,32 @@ resource "cloudflare_ruleset" "firewall" {
       "and not cf.client.bot",
     ])
     action = "managed_challenge"
+    }, {
+    # A crawler under 73 rotating Chrome/Edge user agents, ignoring
+    # robots.txt, loads `/settings/<choice>?...&next=<page>` links (each only
+    # sets a preference cookie and redirects to `next`): 200-2,100 requests
+    # an hour from 17 to 19 Dec 2026. On 18 Dec at 14:48 UTC it rose to
+    # 266-438 page requests a minute, 940 of its 2,100 in four minutes on
+    # `/settings/`, the rest mostly on past regulations' pages; with the API
+    # rebuilding those regulations after a version run, the web pods shed
+    # 238 requests (503) and 28 pages timed out (502) over 14:49-14:51 UTC.
+    # So a `/settings/` request asks for the managed challenge. The site's
+    # own clicks on those links send `x-preference: 1` from the page's
+    # script (pokechamps web/src/lib/prefs.ts) and pass untouched; without
+    # it (no JavaScript, or a refused fetch) the click loads the link, the
+    # challenge shows once, and Cloudflare's clearance cookie then lets the
+    # request through to its redirect, which lands on `next`, a page this
+    # rule doesn't match. Pages with `?regulation=` stay open (the owner's
+    # choice, 19 Dec). Known bots pass, as above (robots.txt disallows
+    # `/settings/`).
+    description = "Settings links: challenge non-browsers"
+    expression = join(" ", [
+      "(http.host eq \"${var.domain}\")",
+      "and starts_with(http.request.uri.path, \"/settings/\")",
+      "and not any(http.request.headers[\"x-preference\"][*] eq \"1\")",
+      "and not cf.client.bot",
+    ])
+    action = "managed_challenge"
   }]
 }
 
