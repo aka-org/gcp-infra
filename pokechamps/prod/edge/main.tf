@@ -13,7 +13,11 @@
 #                        bucket by the request's Host.
 # Cloudflare caches what the origin's Cache-Control allows (the jobs set
 # it per file: a year for sprites and icons, no-cache for data) and never
-# caches pages, so nothing here decides freshness.
+# caches pages, so nothing here decides freshness. The one page it caches
+# is robots.txt (Cloudflare's default for that file): the app's route sends
+# an hour's max-age and stale-if-error, so the edge answers from its copy
+# while the web pods are down. Always Online is kept off below, since it
+# would cancel stale-if-error.
 #
 # Nothing secret is in this stage or its state. Cloudflare is reached with
 # an API token from the environment (CLOUDFLARE_API_TOKEN): in CI a
@@ -169,6 +173,21 @@ resource "cloudflare_zone_setting" "security_header" {
       preload            = false
     }
   }
+}
+
+# --- caching ------------------------------------------------------------
+
+# Off, so Cloudflare honours the origin's stale-if-error: while Always
+# Online is on, Cloudflare ignores that directive (its "Origin Cache
+# Control" docs). The pokechamps route for robots.txt sends it, so crawlers
+# get the cached robots.txt instead of a 5xx when the web pods are down:
+# Google stops crawling a site for 12 hours when robots.txt answers 5xx.
+# What this gives up is Always Online's own fallback: the Internet
+# Archive's copies of pages, shown to visitors during an outage.
+resource "cloudflare_zone_setting" "always_online" {
+  zone_id    = local.zone_id
+  setting_id = "always_online"
+  value      = "off"
 }
 
 # --- rules --------------------------------------------------------------
